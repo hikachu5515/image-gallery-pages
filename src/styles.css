@@ -536,12 +536,27 @@ pre {
 }
 
 .phase-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
   margin-bottom: 14px;
 }
 
 .phase-title {
   margin-bottom: 0;
   font-size: 1.4rem;
+}
+
+.phase-count {
+  margin: 0;
+  padding: 5px 9px;
+  border: 1px solid rgba(212, 137, 255, 0.26);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .phase-images {
@@ -575,8 +590,28 @@ pre {
 }
 
 .photo-name {
-  margin: 0 0 6px;
+  margin: 0;
   font-weight: 700;
+}
+
+.gallery-toggle {
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 16px;
+  border: 1px solid rgba(212, 137, 255, 0.3);
+  border-radius: 12px;
+  background: rgba(54, 25, 89, 0.46);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.gallery-toggle:hover {
+  border-color: rgba(231, 186, 255, 0.64);
+  background: rgba(83, 38, 128, 0.7);
+  transform: translateY(-1px);
 }
 
 .empty-state {
@@ -596,8 +631,7 @@ pre {
   .hero-panel,
   .feature-strip,
   .section-grid,
-  .phase-grid,
-  .phase-images {
+  .phase-grid {
     grid-template-columns: 1fr;
   }
 
@@ -630,6 +664,10 @@ pre {
 
   .site-nav {
     gap: 12px;
+  }
+
+  .phase-images {
+    grid-template-columns: 1fr;
   }
 
   .hero {
