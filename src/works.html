@@ -29,7 +29,7 @@
           <h1>案件ごとに before / after を分けて比較できる施工事例ページです。</h1>
           <p class="lead">
             画像は <code>images/&lt;案件&gt;/before</code> と
-            <code>images/&lt;案件&gt;/after</code> の構成から自動で読み込みます。
+            <code>images/&lt;案件&gt;/after</code> の構成から自動で読み込みます。5枚以上は最初の4枚を表示し、続きはボタンで展開できます。
           </p>
         </section>
 
@@ -75,10 +75,14 @@
       <template id="phase-template">
         <section class="phase-card">
           <div class="phase-head">
-            <p class="section-label phase-label"></p>
-            <h3 class="phase-title"></h3>
+            <div>
+              <p class="section-label phase-label"></p>
+              <h3 class="phase-title"></h3>
+            </div>
+            <p class="phase-count"></p>
           </div>
           <div class="phase-images"></div>
+          <button class="gallery-toggle" type="button" hidden></button>
         </section>
       </template>
 
@@ -89,7 +93,6 @@
           </a>
           <div class="photo-meta">
             <p class="photo-name"></p>
-            <p class="image-file"></p>
           </div>
         </article>
       </template>
