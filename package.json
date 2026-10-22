@@ -6,5 +6,8 @@
   "scripts": {
     "generate": "node scripts/generate-site.mjs",
     "check": "node scripts/generate-site.mjs --check"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5"
   }
 }

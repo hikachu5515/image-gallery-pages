@@ -1,6 +1,7 @@
 import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -10,6 +11,7 @@ const srcDir = path.join(rootDir, "src");
 const distDir = path.join(rootDir, "dist");
 const manifestPath = path.join(distDir, "manifest.json");
 const supportedExtensions = new Set([".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"]);
+const previewExtensions = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 const checkMode = process.argv.includes("--check");
 const phaseOrder = ["before", "after"];
 const phaseLabels = {
@@ -85,7 +87,21 @@ async function listProjects() {
           name: path.parse(file.name).name,
           path: `./images/${encodeURIComponent(entry.name)}/${encodeURIComponent(phaseEntry.name)}/${encodeURIComponent(file.name)}`,
         }))
-        .sort((a, b) => a.fileName.localeCompare(b.fileName));
+        .sort((a, b) => a.fileName.localeCompare(b.fileName, "ja", { numeric: true }));
+
+      for (const image of images) {
+        if (!previewExtensions.has(path.extname(image.fileName).toLowerCase())) continue;
+        const metadata = await sharp(path.join(phasePath, image.fileName)).metadata();
+        // Animated images keep their original playback; do not replace them with a still.
+        if (metadata.pages > 1) continue;
+        const rotated = metadata.orientation >= 5;
+        image.width = rotated ? metadata.height : metadata.width;
+        image.height = rotated ? metadata.width : metadata.height;
+        image.previews = [...new Set([320, 800, 1600].map((width) => Math.min(width, image.width)))].map((width) => ({
+          width,
+          path: `./previews/${encodeURIComponent(entry.name)}/${phaseEntry.name}/${encodeURIComponent(image.fileName)}-${width}.webp`,
+        }));
+      }
 
       phases.push({
         key: phaseEntry.name,
@@ -147,6 +163,27 @@ async function writeDist(manifest) {
   await mkdir(distDir, { recursive: true });
   await copyDirectory(srcDir, distDir);
   await copyDirectory(imagesDir, path.join(distDir, "images"));
+  let homeHtml = await readFile(path.join(distDir, "index.html"), "utf8");
+  for (const project of manifest.projects) {
+    for (const phase of project.phases) {
+      for (const image of phase.images) {
+        if (image.previews?.length) {
+          const sources = image.previews.map((preview) => `${preview.path} ${preview.width}w`).join(", ");
+          homeHtml = homeHtml.replaceAll(`src="${image.path}"`, `src="${image.previews.at(-1).path}" srcset="${sources}" sizes="100vw"`);
+        }
+        for (const preview of image.previews ?? []) {
+          const targetPath = path.join(distDir, decodeURIComponent(preview.path));
+          await mkdir(path.dirname(targetPath), { recursive: true });
+          await sharp(path.join(imagesDir, project.slug, phase.key, image.fileName))
+            .rotate()
+            .resize({ width: preview.width, withoutEnlargement: true })
+            .webp({ quality: 82 })
+            .toFile(targetPath);
+        }
+      }
+    }
+  }
+  await writeFile(path.join(distDir, "index.html"), homeHtml, "utf8");
   await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 }
 
@@ -162,6 +199,17 @@ async function runCheck(manifest) {
 
   if (currentProjects !== expectedProjects) {
     throw new Error("manifest.json is out of date. Run npm run generate.");
+  }
+  for (const project of manifest.projects) {
+    for (const phase of project.phases) {
+      for (const image of phase.images) {
+        for (const preview of image.previews ?? []) {
+          if (!(await exists(path.join(distDir, decodeURIComponent(preview.path))))) {
+            throw new Error(`Missing preview: ${preview.path}. Run npm run generate.`);
+          }
+        }
+      }
+    }
   }
 }
 

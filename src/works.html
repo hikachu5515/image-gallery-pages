@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>星環リノベーション株式会社 | 施工事例</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=20261023" />
   </head>
   <body>
     <div class="page-shell">
@@ -25,37 +25,17 @@
 
       <main class="page-main">
         <section class="shell page-intro">
-          <p class="eyebrow">Works</p>
-          <h1>案件ごとに before / after を分けて比較できる施工事例ページです。</h1>
-          <p class="lead">
-            画像は <code>images/&lt;案件&gt;/before</code> と
-            <code>images/&lt;案件&gt;/after</code> の構成から自動で読み込みます。5枚以上は最初の4枚を表示し、続きはボタンで展開できます。
-          </p>
+          <p class="eyebrow">Our Works</p>
+          <h1>住まいが変わる。<br />暮らしが広がる。</h1>
+          <p class="lead">施工前と施工後、それぞれの風景を写真でご紹介します。<br />気になる写真を選ぶと、大きな画面でご覧いただけます。</p>
         </section>
-
-        <section class="shell section-grid">
-          <article class="panel-card panel-card-large">
-            <p class="section-label">Structure</p>
-            <h2>今回使う画像構成</h2>
-            <pre class="code-block"><code>images/
-├ case-01/
-│  ├ before/
-│  └ after/
-└ case-02/
-   ├ before/
-   └ after/</code></pre>
-          </article>
-          <article class="panel-card">
-            <p class="section-label">Overview</p>
-            <h2 id="works-meta-title">施工事例一覧</h2>
-            <p id="works-meta" class="lead compact"></p>
-          </article>
-        </section>
-
-        <section class="shell works-list" id="works-list" aria-live="polite"></section>
-        <div class="shell">
-          <div id="works-empty" class="empty-state" hidden></div>
+        <div class="shell works-overview">
+          <h2 id="works-meta-title">施工事例一覧</h2>
+          <p id="works-meta" role="status">読み込み中…</p>
         </div>
+        <section class="shell works-list" id="works-list" aria-label="施工事例"></section>
+        <div class="shell"><p id="works-empty" class="empty-state" role="status" hidden></p></div>
+        <noscript><p class="shell">施工写真を表示するには、JavaScriptを有効にしてください。</p></noscript>
       </main>
 
       <template id="project-template">
@@ -68,34 +48,45 @@
             </div>
             <div class="project-meta"></div>
           </div>
-          <div class="phase-grid"></div>
+          <div class="phase-tabs" role="tablist"></div>
+          <div class="phase-panels"></div>
         </article>
       </template>
-
       <template id="phase-template">
-        <section class="phase-card">
-          <div class="phase-head">
-            <div>
-              <p class="section-label phase-label"></p>
-              <h3 class="phase-title"></h3>
-            </div>
-            <p class="phase-count"></p>
-          </div>
+        <section class="phase-panel" role="tabpanel" tabindex="0">
           <div class="phase-images"></div>
-          <button class="gallery-toggle" type="button" hidden></button>
+          <div class="gallery-footer">
+            <p class="gallery-status" role="status"></p>
+            <button class="gallery-toggle" type="button" hidden></button>
+          </div>
         </section>
       </template>
-
       <template id="photo-template">
-        <article class="photo-card">
-          <a class="photo-link" target="_blank" rel="noreferrer">
-            <img class="photo-image" loading="lazy" alt="" />
+        <figure class="photo-card">
+          <a class="photo-link" aria-haspopup="dialog">
+            <img class="photo-image" loading="lazy" decoding="async" alt="" />
+            <span class="photo-zoom" aria-hidden="true">↗</span>
           </a>
-          <div class="photo-meta">
-            <p class="photo-name"></p>
-          </div>
-        </article>
+        </figure>
       </template>
+
+      <dialog class="photo-viewer" id="photo-viewer" aria-labelledby="viewer-title">
+        <div class="viewer-header">
+          <h2 class="viewer-title" id="viewer-title"></h2>
+          <button class="viewer-close" type="button" autofocus>閉じる ×</button>
+        </div>
+        <div class="viewer-stage">
+          <img class="viewer-image" alt="" />
+          <p class="viewer-error" role="status" hidden>写真を読み込めませんでした。別の写真を選ぶか、元の画像を開いてください。</p>
+          <button class="viewer-arrow viewer-prev" type="button" aria-label="前の写真">←</button>
+          <button class="viewer-arrow viewer-next" type="button" aria-label="次の写真">→</button>
+        </div>
+        <div class="viewer-caption">
+          <p class="viewer-count" aria-live="polite"></p>
+          <a class="viewer-original" target="_blank" rel="noopener">元の画像を開く ↗</a>
+        </div>
+        <div class="viewer-thumbnails" role="group" aria-label="写真を選ぶ"></div>
+      </dialog>
 
       <footer class="site-footer">
         <div class="shell footer-bar">
@@ -105,6 +96,6 @@
       </footer>
     </div>
 
-    <script type="module" src="./works.js"></script>
+    <script type="module" src="./works.js?v=20261023"></script>
   </body>
 </html>
